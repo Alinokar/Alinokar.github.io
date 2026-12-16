@@ -1,0 +1,26 @@
+---
+import { education, experience, certificates, skills, awards, volunteering } from '../data/cv';
+const { name } = Astro.props as { name: 'education' | 'experience' | 'certificates' | 'skills' | 'awards' | 'volunteering' };
+---
+{name === 'education' && education.map((e) => (
+  <div class="row"><div class="row-meta">{e.period}</div><div><h3>{e.degree}</h3><p class="meta">{e.school}. GPA {e.gpa}</p>{e.notes.map((n) => <p>{n}</p>)}</div></div>
+))}
+{name === 'experience' && experience.map((e) => (
+  <div class="row"><div class="row-meta">{e.period}</div><div>
+    <h3>{e.role}</h3><p class="meta">{e.org}</p>
+    {e.courses.length > 0 && <ul>{e.courses.map((c) => <li><strong>{c.course}</strong>, {c.term}. Instructor: {c.instructor}</li>)}</ul>}
+    {e.bullets.length > 0 && <ul>{e.bullets.map((b) => <li><strong>{b.head}.</strong> {b.text}</li>)}</ul>}
+  </div></div>
+))}
+{name === 'certificates' && certificates.map((c) => (
+  <div class="row"><div class="row-meta">Issued by</div><div><h3>{c.name}</h3><p class="meta">{c.issuer}</p></div></div>
+))}
+{name === 'skills' && (
+  <dl class="dl">{skills.map((s) => <><dt>{s.group}</dt><dd>{s.items.join(', ')}</dd></>)}</dl>
+)}
+{name === 'awards' && awards.map((a) => (
+  <div class="row"><div class="row-meta">{a.date}</div><div><h3>{a.title}</h3><p class="meta">{a.org}</p></div></div>
+))}
+{name === 'volunteering' && volunteering.map((v) => (
+  <div class="row"><div class="row-meta">{v.period}</div><div><h3>{v.org}</h3><p class="meta">{v.role}</p><ul>{v.items.map((i) => <li>{i.role}, {i.term}</li>)}</ul></div></div>
+))}

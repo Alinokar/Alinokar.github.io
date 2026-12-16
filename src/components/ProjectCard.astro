@@ -1,0 +1,16 @@
+---
+import { withBase } from '../utils/format';
+const { entry } = Astro.props as { entry: any };
+const d = entry.data;
+---
+<article class="card" data-project data-type={d.type} data-reveal>
+  {d.image ? <img class="thumb" src={withBase(d.image)} alt="" loading="lazy" width="640" height="360" /> : <div class={`thumb thumb--${d.type}`} aria-hidden="true"></div>}
+  <div class="body">
+    <span class="type-label">{d.type === 'research' ? 'Research project' : 'Technical project'}</span>
+    <h3><a href={withBase(`/projects/${entry.id}/`)}>{d.title}</a></h3>
+    <p class="meta" style="margin:0 0 .6rem">{d.period}</p>
+    <p>{d.summary}</p>
+    <ul class="tags">{d.tech.map((t: string) => <li>{t}</li>)}</ul>
+    {d.github && <a class="gh" href={d.github} rel="noopener">Source code on GitHub</a>}
+  </div>
+</article>

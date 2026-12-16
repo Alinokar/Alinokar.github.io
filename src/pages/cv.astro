@@ -1,0 +1,41 @@
+---
+import fs from 'node:fs';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import CvSection from '../components/CvSection.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import { site } from '../data/site';
+import { summary } from '../data/cv';
+import { publications } from '../data/publications';
+import { withBase } from '../utils/format';
+const hasCv = fs.existsSync(`public${site.cvPdf}`);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const L = site.links;
+---
+<Base title="CV" description="Curriculum vitae of Ali Nokar: education, experience, publications, projects, skills, honors and voluntary experience." crumbs={[{ label: 'CV' }]}>
+  <div class="cv">
+    <div class="container">
+      <header class="page-head">
+        <h1>{site.name}</h1>
+        <p style="margin-bottom:.4rem">{site.affiliation}</p>
+        <p class="meta"><a href={`mailto:${site.email}`}>{site.email}</a>{L.linkedin && <>, <a href={L.linkedin} rel="me noopener">LinkedIn</a></>}</p>
+        <div class="btn-row">
+          {hasCv && <a class="btn btn-primary" href={withBase(site.cvPdf)} download>Download PDF</a>}
+          <button type="button" class="btn" data-print>Print this page</button>
+        </div>
+      </header>
+    </div>
+    <Section id="cv-summary" title="Summary">{summary.map((p) => <p style="max-width:46rem">{p}</p>)}</Section>
+    <Section id="cv-education" title="Education"><CvSection name="education" /></Section>
+    <Section id="cv-experience" title="Experience"><CvSection name="experience" /></Section>
+    <Section id="cv-certificates" title="Certificates"><CvSection name="certificates" /></Section>
+    <Section id="cv-publications" title="Publications">{publications.map((p) => <PublicationCard pub={p} compact />)}</Section>
+    <Section id="cv-projects" title="Projects">
+      {projects.map((e) => <div class="row"><div class="row-meta">{e.data.period}</div><div><h3><a href={withBase(`/projects/${e.id}/`)}>{e.data.title}</a></h3><p>{e.data.summary}</p></div></div>)}
+    </Section>
+    <Section id="cv-skills" title="Skills"><CvSection name="skills" /></Section>
+    <Section id="cv-awards" title="Honors & Awards"><CvSection name="awards" /></Section>
+    <Section id="cv-volunteering" title="Voluntary Experience"><CvSection name="volunteering" /></Section>
+  </div>
+</Base>

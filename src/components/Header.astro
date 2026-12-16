@@ -1,0 +1,52 @@
+---
+import { nav, site, type NavGroup } from '../data/site';
+import { withBase } from '../utils/format';
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => !href.includes('#') && (href === '/' ? path === '/' : path.startsWith(href));
+const palettes = [
+  ['ultramarine', 'Blue', '#2b4acb'], ['forest', 'Green', '#1d7048'], ['ember', 'Amber', '#9a4f00'], ['rose', 'Rose', '#b0234f'],
+  ['violet', 'Violet', '#6a3fc4'], ['teal', 'Teal', '#0b6e69'], ['graphite', 'Gray', '#3a4252'],
+];
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href={withBase('/')} aria-label={`${site.name}, home`}><span class="mark" aria-hidden="true">AN</span><span class="brand-name">{site.name}</span></a>
+    <nav id="primary-nav" class="primary" aria-label="Primary">
+      <ul>
+        {nav.map((item, i) => 'items' in item ? (
+          <li class="has-menu">
+            <button type="button" class="menu-btn" aria-expanded="false" aria-controls={`sub-${i}`}>{item.label}
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            </button>
+            <ul class="submenu" id={`sub-${i}`} hidden>
+              {(item as NavGroup).items.map((s) => <li><a href={withBase(s.href)} aria-current={isCurrent(s.href) ? 'page' : undefined}>{s.label}</a></li>)}
+            </ul>
+          </li>
+        ) : (
+          <li><a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="tools">
+      <button type="button" class="tool" id="open-palette" aria-label="Search and navigate" aria-keyshortcuts="Control+K Meta+K">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" /></svg>
+        <span>Search</span><kbd id="kbd-hint">Ctrl K</kbd>
+      </button>
+      <div class="theme-wrap">
+        <button type="button" class="tool" id="theme-btn" aria-expanded="false" aria-controls="theme-pop" aria-label="Appearance">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" /></svg>
+        </button>
+        <div class="pop" id="theme-pop" role="group" aria-label="Appearance" hidden>
+          <h2>Mode</h2>
+          <div class="seg"><button type="button" data-mode="system">System</button><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div>
+          <h2>Palette</h2>
+          <div class="swatches">{palettes.map(([id, label, color]) => <button type="button" data-palette-btn={id} style={`--sw:${color}`}><i></i>{label}</button>)}</div>
+        </div>
+      </div>
+      <a class="btn btn-outline cv-btn" href={withBase('/cv/')} style="padding:.35rem .8rem">CV</a>
+      <button type="button" class="tool" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" /></svg>
+      </button>
+    </div>
+  </div>
+</header>

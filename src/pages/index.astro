@@ -1,0 +1,83 @@
+---
+import fs from 'node:fs';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import SideIndex from '../components/SideIndex.astro';
+import LevelSets from '../components/LevelSets.astro';
+import ResearchInterests from '../components/ResearchInterests.astro';
+import Collaboration from '../components/Collaboration.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CvSection from '../components/CvSection.astro';
+import Contact from '../components/Contact.astro';
+import { site, homeSections } from '../data/site';
+import { summary } from '../data/cv';
+import { publications } from '../data/publications';
+import { withBase, fmtDate } from '../utils/format';
+
+// Optional portrait: drop src/assets/profile.jpg (or .png/.webp) and it appears in the hero, optimized.
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/profile.{jpg,jpeg,png,webp}', { eager: true });
+const photo = Object.values(photos)[0]?.default;
+const hasCv = fs.existsSync(`public${site.cvPdf}`);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const L = site.links;
+const sameAs = [L.linkedin, L.github, L.scholar, L.orcid].filter(Boolean);
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: site.name, email: `mailto:${site.email}`, url: Astro.site?.href, sameAs, alumniOf: 'Ferdowsi University of Mashhad', knowsAbout: ['Operations research', 'Robust optimization', 'Machine learning'] };
+---
+<Base title={site.name} description={site.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <SideIndex sections={homeSections} />
+  <section id="about" class="hero" aria-labelledby="name">
+    <div class="container hero-grid">
+      <div>
+        <h1 id="name" class="rise" style="--d:0">{site.name}</h1>
+        <p class="affil rise" style="--d:1">{site.affiliation}</p>
+        <p class="lede rise" style="--d:2">{site.lede}</p>
+        <div class="btn-row rise" style="--d:3">
+          <a class="btn btn-primary" href={withBase('/publications/')}>Publications</a>
+          {hasCv ? <a class="btn" href={withBase(site.cvPdf)} download>Download CV</a> : <a class="btn" href={withBase('/cv/')}>View CV</a>}
+          <a class="btn" href="#contact">Contact</a>
+        </div>
+      </div>
+      <figure class="hero-art rise" style="--d:2">
+        <LevelSets />
+        {photo && <Image class="portrait" src={photo} alt={`Portrait of ${site.name}`} width={400} loading="eager" />}
+        <figcaption>Level sets of an objective, a feasible region, and an uncertainty set around the optimum.</figcaption>
+      </figure>
+    </div>
+    <div class="container" style="margin-top:2.5rem">{summary.map((p) => <p style="max-width:44rem">{p}</p>)}</div>
+  </section>
+
+  <Section id="research" title="Research interests" more={{ label: 'Interests and collaboration', href: '/research/' }}>
+    <ResearchInterests />
+  </Section>
+  <Section id="education" title="Education"><CvSection name="education" /></Section>
+  <Section id="experience" title="Experience"><CvSection name="experience" /></Section>
+  <Section id="certificates" title="Certificates"><CvSection name="certificates" /></Section>
+  <Section id="publications" title="Publications" more={{ label: 'Filters and BibTeX', href: '/publications/' }}>
+    {publications.map((p) => <PublicationCard pub={p} />)}
+  </Section>
+  <Section id="projects" title="Projects" more={{ label: 'All projects', href: '/projects/' }}>
+    <div class="cards">{projects.map((e) => <ProjectCard entry={e} />)}</div>
+  </Section>
+  <Section id="skills" title="Skills"><CvSection name="skills" /></Section>
+  <Section id="awards" title="Honors & Awards"><CvSection name="awards" /></Section>
+  <Section id="volunteering" title="Voluntary Experience"><CvSection name="volunteering" /></Section>
+  <Section id="notes" title="Notes" more={{ label: 'All notes', href: '/notes/' }}>
+    {notes.map((n) => (
+      <article class="note-row">
+        <time class="meta" datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+        <div><h3><a href={withBase(`/notes/${n.id}/`)}>{n.data.title}</a></h3><p class="meta" style="margin:0">{n.data.description}</p></div>
+      </article>
+    ))}
+  </Section>
+  <Section id="contact" title="Contact">
+    <Collaboration />
+    <div style="height:2rem"></div>
+    <Contact />
+  </Section>
+</Base>

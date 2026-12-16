@@ -1,0 +1,80 @@
+---
+import { site } from '../data/site';
+---
+<dialog id="palette" aria-label="Search and navigation" data-email={site.email}>
+  <input id="pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" placeholder="Search pages, publications, projects and notes" autocomplete="off" spellcheck="false" />
+  <ul id="pal-list" role="listbox" aria-label="Results"></ul>
+  <p class="pal-hint">Up and down to move, Enter to open, Esc to close.</p>
+</dialog>
+<script>
+  type Item = { t: string; u?: string; k: string; d?: string; run?: () => void };
+  const dlg = document.getElementById('palette') as HTMLDialogElement;
+  const input = document.getElementById('pal-input') as HTMLInputElement;
+  const list = document.getElementById('pal-list') as HTMLUListElement;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const actions: Item[] = [
+    { t: 'Switch between light and dark', k: 'Action', run: () => { const r = document.documentElement; const m = r.dataset.theme === 'dark' ? 'light' : 'dark'; (document.querySelector(`[data-mode="${m}"]`) as HTMLElement)?.click(); } },
+    { t: 'Copy email address', k: 'Action', run: () => navigator.clipboard?.writeText(dlg.dataset.email || '') },
+  ];
+  let index: Item[] | null = null, loading = false, shown: Item[] = [], active = 0;
+
+  async function load() {
+    if (index || loading) return;
+    loading = true; skeleton();
+    try { index = await (await fetch(`${base}/search.json`)).json(); } catch { index = []; }
+    loading = false; update();
+  }
+  function skeleton() { list.replaceChildren(...[0, 1, 2].map(() => Object.assign(document.createElement('li'), { className: 'skel' }))); }
+  function score(it: Item, words: string[]) {
+    const title = it.t.toLowerCase(), hay = `${title} ${(it.d || '').toLowerCase()} ${it.k.toLowerCase()}`;
+    let s = 0;
+    for (const w of words) { if (!hay.includes(w)) return -1; s += title.includes(w) ? 2 : 1; if (title.startsWith(w)) s += 1; }
+    return s;
+  }
+  function update() {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const all = [...(index || []), ...actions];
+    shown = words.length
+      ? all.map((it) => ({ it, s: score(it, words) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s).slice(0, 9).map((x) => x.it)
+      : [...all.filter((i) => i.k === 'Page').slice(0, 7), ...actions];
+    active = 0; draw();
+  }
+  function draw() {
+    if (!shown.length) { const li = document.createElement('li'); li.textContent = 'No results. Try another word.'; list.replaceChildren(li); return; }
+    list.replaceChildren(...shown.map((it, i) => {
+      const li = document.createElement('li');
+      li.id = `pal-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === active));
+      const a = document.createElement('span'); a.textContent = it.t;
+      const k = document.createElement('span'); k.className = 'k'; k.textContent = it.k;
+      li.append(a, k);
+      li.addEventListener('click', () => go(i));
+      li.addEventListener('pointermove', () => { if (active !== i) { active = i; mark(); } });
+      return li;
+    }));
+    input.setAttribute('aria-activedescendant', `pal-${active}`);
+  }
+  function mark() {
+    list.querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    input.setAttribute('aria-activedescendant', `pal-${active}`);
+    list.children[active]?.scrollIntoView({ block: 'nearest' });
+  }
+  function go(i: number) {
+    const it = shown[i]; if (!it) return;
+    dlg.close();
+    if (it.run) it.run(); else if (it.u) location.href = it.u;
+  }
+  function open() { if (dlg.open) return; dlg.showModal(); input.value = ''; update(); input.focus(); load(); }
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, shown.length - 1); mark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); mark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); go(active); }
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  window.addEventListener('open-palette', open);
+  window.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dlg.open ? dlg.close() : open(); }
+    else if (e.key === '/' && !typing && !dlg.open) { e.preventDefault(); open(); }
+  });
+</script>

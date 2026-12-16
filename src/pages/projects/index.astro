@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { withBase } from '../../utils/format';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Projects" description="Research and technical projects by Ali Nokar, with methodology, tools and results." crumbs={[{ label: 'Projects' }]}>
+  <div class="container">
+    <header class="page-head">
+      <h1>Projects</h1>
+      <p>Each project has its own page with methodology and tools. For a hands-on example, try the <a href={withBase('/playground/')}>optimization playground</a>.</p>
+    </header>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button type="button" class="chip" data-chip="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-chip="research" aria-pressed="false">Research projects</button>
+      <button type="button" class="chip" data-chip="technical" aria-pressed="false">Technical projects</button>
+      <span class="status" id="proj-status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="cards">{projects.map((e) => <ProjectCard entry={e} />)}</div>
+  </div>
+</Base>
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project]'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-chip]'));
+  const status = document.getElementById('proj-status')!;
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const t = c.dataset.chip!; let n = 0;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    cards.forEach((el) => { el.hidden = !(t === 'all' || el.dataset.type === t); if (!el.hidden) n++; });
+    status.textContent = `${n} of ${cards.length} shown`;
+  }));
+</script>

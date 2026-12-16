@@ -1,0 +1,12 @@
+---
+const { headings = [] } = Astro.props as { headings?: { depth: number; slug: string; text: string }[] };
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{items.length > 1 && (
+  <details class="toc" open>
+    <summary>On this page</summary>
+    <ul class="spy" data-spy>
+      {items.map((h) => <li class={h.depth === 3 ? 'd3' : ''}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+    </ul>
+  </details>
+)}

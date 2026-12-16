@@ -1,0 +1,16 @@
+---
+import { site } from '../data/site';
+import { withBase, fmtDate } from '../utils/format';
+const L = site.links;
+const links = [['LinkedIn', L.linkedin], ['GitHub', L.github], ['Google Scholar', L.scholar], ['ORCID', L.orcid]].filter(([, u]) => u);
+---
+<footer class="site-footer">
+  <div class="container">
+    <p style="margin:0">&copy; {new Date().getFullYear()} {site.name}. Last updated <time datetime={new Date().toISOString()}>{fmtDate(new Date())}</time>.</p>
+    <ul>
+      {links.map(([n, u]) => <li><a href={u} rel="me noopener">{n}</a></li>)}
+      <li><a href={withBase('/rss.xml')}>RSS</a></li>
+      <li><a href={withBase('/sitemap-index.xml')}>Sitemap</a></li>
+    </ul>
+  </div>
+</footer>

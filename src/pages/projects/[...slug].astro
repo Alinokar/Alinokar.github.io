@@ -1,0 +1,29 @@
+---
+import 'katex/dist/katex.min.css';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Toc from '../../components/Toc.astro';
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+---
+<Base title={d.title} description={d.summary} type="article" crumbs={[{ label: 'Projects', href: '/projects/' }, { label: d.title }]}>
+  <div class="container">
+    <header class="page-head">
+      <span class="type-label">{d.type === 'research' ? 'Research project' : 'Technical project'}</span>
+      <h1>{d.title}</h1>
+      {d.subtitle && <p>{d.subtitle}</p>}
+      <p class="meta" style="margin:0">{d.period}</p>
+      <ul class="tags">{d.tech.map((t: string) => <li>{t}</li>)}</ul>
+      {d.github && <p style="margin-top:1rem"><a href={d.github} rel="noopener">Source code on GitHub</a></p>}
+    </header>
+    <div class="article">
+      <Toc headings={headings} />
+      <div class="prose"><Content /></div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,14 @@
+---
+import { withBase } from '../utils/format';
+const { crumbs = [] } = Astro.props as { crumbs?: { label: string; href?: string }[] };
+const all = crumbs.length ? [{ label: 'Home', href: '/' }, ...crumbs] : [];
+---
+{all.length > 0 && (
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+      {all.map((c, i) => (
+        <li>{i < all.length - 1 && c.href ? <a href={withBase(c.href)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+)}

@@ -1,0 +1,29 @@
+---
+import type { Publication } from '../data/publications';
+import { toBibtex } from '../utils/bibtex';
+import { site } from '../data/site';
+const { pub, compact = false } = Astro.props as { pub: Publication; compact?: boolean };
+const month = new Date(Date.UTC(pub.year, pub.month - 1, 1)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const doiUrl = pub.doi ? `https://doi.org/${pub.doi}` : undefined;
+const bib = toBibtex(pub);
+---
+<article class="pub" id={pub.id} data-pub data-year={pub.year} data-type={pub.type} data-reveal>
+  <p class="meta" style="margin-bottom:.3rem">{pub.type}, {month}</p>
+  <h3>{doiUrl || pub.url ? <a href={doiUrl ?? pub.url} rel="noopener">{pub.title}</a> : pub.title}</h3>
+  <p class="authors">{pub.authors.map((a, i) => <>{a === site.name ? <strong>{a}</strong> : a}{i < pub.authors.length - 1 ? ', ' : ''}</>)}</p>
+  <p class="meta" style="margin:0">{pub.venue}{pub.publisher ? `, ${pub.publisher}` : ''}</p>
+  {pub.note && <p class="meta" style="margin:.2rem 0 0">{pub.note}</p>}
+  {!compact && (
+    <div class="pub-links">
+      {doiUrl && <a href={doiUrl} rel="noopener">DOI</a>}
+      {pub.url && <a href={pub.url} rel="noopener">Publisher page</a>}
+      {pub.pdf && <a href={pub.pdf}>PDF</a>}
+      {pub.code && <a href={pub.code} rel="noopener">Source code</a>}
+      <button type="button" class="bib-toggle" aria-expanded="false" aria-controls={`bib-${pub.id}`}>BibTeX</button>
+    </div>
+    <div class="bib" id={`bib-${pub.id}`} hidden>
+      <pre><code>{bib}</code></pre>
+      <button type="button" class="btn" data-copy style="margin-top:.5rem">Copy BibTeX</button>
+    </div>
+  )}
+</article>

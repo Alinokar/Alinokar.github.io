@@ -1,0 +1,44 @@
+---
+title: Data-Driven Menu Optimization and Personalized Recommendation System
+subtitle: Insights from Ferno Fast-Food Restaurant
+summary: Market basket analysis of restaurant transaction data to optimize product bundling and combo meals, plus a strategic product matrix for cold-start recommendations.
+type: technical
+period: Dec 2025 – Feb 2026
+tech: [Python, Pandas, Seaborn, Matplotlib, Market basket analysis]
+order: 1
+---
+import Placeholder from '../../components/Placeholder.astro';
+
+## Overview
+
+This data mining project applied market basket analysis to a restaurant's transaction data to find which products customers buy together, and used the patterns to optimize product bundling and combo meal design.
+
+## Methodology
+
+**Co-purchase patterns.** Itemsets were evaluated with support, confidence and lift:
+
+$$
+\operatorname{supp}(A)=\frac{|\{t : A\subseteq t\}|}{|T|},\qquad
+\operatorname{conf}(A\Rightarrow B)=\frac{\operatorname{supp}(A\cup B)}{\operatorname{supp}(A)},\qquad
+\operatorname{lift}(A\Rightarrow B)=\frac{\operatorname{conf}(A\Rightarrow B)}{\operatorname{supp}(B)}
+$$
+
+where $T$ is the set of transactions.
+
+**Cold-start recommendations.** To recommend products to new customers who have no history, a *Strategic Product Matrix* was built from two measures: first-purchase penetration and customer attractiveness rate. Using percentile normalization and median cutoff thresholding, items are segmented into four operational quadrants.
+
+## Tools
+
+The entire data pipeline, modeling and visualization were built in Python with Pandas, Seaborn and Matplotlib.
+
+## Results
+
+<Placeholder title="Add results">
+The CV does not describe numerical results. Add the main findings, one or two figures, and a short description of the dataset (only what you are allowed to share).
+</Placeholder>
+
+## Code and downloads
+
+<Placeholder title="Add resources">
+Link a GitHub repository, notebook or report here, and set the `github` field in this file's front matter so the project card shows the link.
+</Placeholder>

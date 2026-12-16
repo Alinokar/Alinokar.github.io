@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import { publications } from '../data/publications';
+import { site } from '../data/site';
+const years = [...new Set(publications.map((p) => p.year))].sort((a, b) => b - a);
+const types = [...new Set(publications.map((p) => p.type))];
+const sorted = [...publications].sort((a, b) => b.year * 12 + b.month - (a.year * 12 + a.month));
+const L = site.links;
+const profiles = [['Google Scholar', L.scholar], ['ORCID', L.orcid]].filter(([, u]) => u);
+---
+<Base title="Publications" description="Journal and conference publications by Ali Nokar, with DOI links and BibTeX." crumbs={[{ label: 'Publications' }]}>
+  <div class="container">
+    <header class="page-head">
+      <h1>Publications</h1>
+      <p>One journal article and two conference papers. Each entry has a BibTeX record you can copy.</p>
+      {profiles.length > 0 && <p>Profiles: {profiles.map(([n, u], i) => <><a href={u} rel="me noopener">{n}</a>{i < profiles.length - 1 ? ', ' : ''}</>)}</p>}
+    </header>
+    <div class="filters" role="group" aria-label="Filter publications">
+      <button type="button" class="chip" data-type-chip="all" aria-pressed="true">All types</button>
+      {types.map((t) => <button type="button" class="chip" data-type-chip={t} aria-pressed="false">{t}</button>)}
+      <label class="meta" for="f-year" style="margin-left:.5rem">Year</label>
+      <select id="f-year" class="chip"><option value="all">All years</option>{years.map((y) => <option value={String(y)}>{y}</option>)}</select>
+      <span class="status" id="pub-status" role="status" aria-live="polite"></span>
+    </div>
+    <div>{sorted.map((p) => <PublicationCard pub={p} />)}</div>
+    <p id="pub-empty" hidden class="muted">No publications match these filters.</p>
+  </div>
+</Base>
+<script>
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-pub]'));
+  const year = document.getElementById('f-year') as HTMLSelectElement;
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-type-chip]'));
+  const status = document.getElementById('pub-status')!, empty = document.getElementById('pub-empty')!;
+  let type = 'all';
+  function apply() {
+    let n = 0;
+    items.forEach((el) => { const ok = (year.value === 'all' || el.dataset.year === year.value) && (type === 'all' || el.dataset.type === type); el.hidden = !ok; if (ok) n++; });
+    status.textContent = `${n} of ${items.length} shown`; empty.hidden = n > 0;
+  }
+  chips.forEach((c) => c.addEventListener('click', () => { type = c.dataset.typeChip!; chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c))); apply(); }));
+  year.addEventListener('change', apply);
+  apply();
+</script>

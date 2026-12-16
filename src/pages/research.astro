@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import ResearchInterests from '../components/ResearchInterests.astro';
+import Collaboration from '../components/Collaboration.astro';
+import { withBase } from '../utils/format';
+---
+<Base title="Research interests" description="Research interests of Ali Nokar: data-driven optimization, robust, adjustable robust and distributionally robust optimization, and deep learning for forecasting." crumbs={[{ label: 'Research interests' }]}>
+  <div class="container">
+    <header class="page-head"><h1>Research interests</h1><p>My work sits between operations research and machine learning, with a focus on decisions under uncertainty.</p></header>
+    <ResearchInterests />
+    <div style="height:3rem"></div>
+    <Collaboration />
+    <p style="margin-top:2rem"><a href={withBase('/publications/')}>See the publications</a> or <a href={withBase('/projects/')}>browse the projects</a>.</p>
+  </div>
+</Base>

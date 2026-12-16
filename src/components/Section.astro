@@ -1,0 +1,13 @@
+---
+import { withBase } from '../utils/format';
+const { id, title, more } = Astro.props as { id: string; title: string; more?: { label: string; href: string } };
+---
+<section id={id} class="block" aria-labelledby={`${id}-h`}>
+  <div class="container">
+    <div class="block-head">
+      <h2 id={`${id}-h`}>{title}</h2>
+      {more && <a href={withBase(more.href)}>{more.label}</a>}
+    </div>
+    <slot />
+  </div>
+</section>

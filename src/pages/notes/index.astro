@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { withBase, fmtDate } from '../../utils/format';
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
+---
+<Base title="Notes" description="Research notes and technical write-ups by Ali Nokar." crumbs={[{ label: 'Notes' }]}>
+  <div class="container">
+    <header class="page-head"><h1>Notes</h1><p>Research notes and technical write-ups. Subscribe with the <a href={withBase('/rss.xml')}>RSS feed</a>.</p></header>
+    <div class="filters" role="group" aria-label="Filter notes by tag">
+      <button type="button" class="chip" data-tag="all" aria-pressed="true">All</button>
+      {tags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed="false">{t}</button>)}
+      <span class="status" id="note-status" role="status" aria-live="polite"></span>
+    </div>
+    <div>
+      {notes.map((n) => (
+        <article class="note-row" data-note data-tags={n.data.tags.join('|')}>
+          <time class="meta" datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+          <div>
+            <h3><a href={withBase(`/notes/${n.id}/`)}>{n.data.title}</a></h3>
+            <p style="margin:0 0 .3rem">{n.data.description}</p>
+            <ul class="tags" style="margin-top:.2rem"><li>{n.data.category}</li>{n.data.tags.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p id="note-empty" class="muted" hidden>No notes with this tag yet.</p>
+  </div>
+</Base>
+<script>
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-note]'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+  const status = document.getElementById('note-status')!, empty = document.getElementById('note-empty')!;
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const t = c.dataset.tag!; let n = 0;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    rows.forEach((r) => { r.hidden = !(t === 'all' || (r.dataset.tags || '').split('|').includes(t)); if (!r.hidden) n++; });
+    status.textContent = `${n} of ${rows.length} shown`; empty.hidden = n > 0;
+  }));
+</script>

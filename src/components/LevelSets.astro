@@ -1,0 +1,39 @@
+---
+// Build-time diagram: level sets of a convex quadratic objective, a convex feasible region,
+// the constrained optimum (found numerically along the boundary) and an uncertainty set around it.
+const c = { x: 340, y: 170 }, a = 210, b = 120, th = (-28 * Math.PI) / 180;
+const f = (p: { x: number; y: number }) => {
+  const dx = p.x - c.x, dy = p.y - c.y;
+  const u1 = Math.cos(th) * dx + Math.sin(th) * dy, u2 = -Math.sin(th) * dx + Math.cos(th) * dy;
+  return Math.sqrt((u1 / a) ** 2 + (u2 / b) ** 2);
+};
+const poly = [[40, 300], [70, 120], [210, 50], [300, 150], [260, 300]].map(([x, y]) => ({ x, y }));
+let best = { x: 0, y: 0 }, bestK = Infinity;
+for (let i = 0; i < poly.length; i++) {
+  const p = poly[i], q = poly[(i + 1) % poly.length];
+  for (let t = 0; t <= 1; t += 0.0025) {
+    const pt = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+    const k = f(pt);
+    if (k < bestK) { bestK = k; best = pt; }
+  }
+}
+const ks = Array.from({ length: 9 }, (_, i) => 0.18 + i * 0.15).filter((k) => Math.abs(k - bestK) > 0.07);
+const rot = (-28);
+---
+<svg class="art" viewBox="0 0 480 340" role="img" aria-label="Level sets of a convex objective, a convex feasible region, and a dashed uncertainty set around the constrained optimum.">
+  <g class="rings" transform={`rotate(0)`}>
+    {ks.map((k, i) => <ellipse style={`--i:${i}`} cx={c.x} cy={c.y} rx={k * a} ry={k * b} transform={`rotate(${rot} ${c.x} ${c.y})`} opacity={0.18 + 0.05 * (i % 3)} />)}
+    <ellipse class="opt-ring" style="--i:9" cx={c.x} cy={c.y} rx={bestK * a} ry={bestK * b} transform={`rotate(${rot} ${c.x} ${c.y})`} />
+  </g>
+  <polygon class="feasible" points={poly.map((p) => `${p.x},${p.y}`).join(' ')} />
+  <circle class="uncert" cx={best.x} cy={best.y} r="24" />
+  <circle class="opt" cx={best.x} cy={best.y} r="5" />
+</svg>
+<style>
+  .art { width: 100%; height: auto; overflow: hidden; background: none; }
+  ellipse { fill: none; stroke: var(--accent); stroke-width: 1.25; }
+  .opt-ring { stroke-width: 2; opacity: 0.9; }
+  .feasible { fill: color-mix(in srgb, var(--accent) 9%, transparent); stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; }
+  .uncert { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .opt { fill: var(--text); }
+</style>

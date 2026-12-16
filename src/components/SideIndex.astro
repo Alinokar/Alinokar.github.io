@@ -1,0 +1,8 @@
+---
+const { sections } = Astro.props as { sections: { id: string; label: string }[] };
+---
+<nav class="side-index" aria-label="Sections on this page">
+  <ul class="spy" data-spy>
+    {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+  </ul>
+</nav>

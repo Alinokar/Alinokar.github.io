@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/format';
+---
+<Base title="Page not found" noindex description="This page does not exist.">
+  <div class="container">
+    <header class="page-head">
+      <h1>Page not found</h1>
+      <p>The address may be mistyped, or the page has moved. Press <kbd>Ctrl</kbd> <kbd>K</kbd> to search, or go to one of these pages.</p>
+    </header>
+    <ul class="links-inline" style="margin-top:0">
+      <li><a href={withBase('/')}>Home</a></li><li><a href={withBase('/publications/')}>Publications</a></li><li><a href={withBase('/projects/')}>Projects</a></li><li><a href={withBase('/notes/')}>Notes</a></li>
+    </ul>
+  </div>
+</Base>
