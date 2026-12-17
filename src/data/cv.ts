@@ -1,29 +1,56 @@
 // Content taken from Ali_Nokar_CV.pdf. Edit here; the home page, /cv and search all read this file.
 export const summary = [
-  'I am an Industrial and Systems Engineering graduate of Ferdowsi University of Mashhad, ranked 2nd in my cohort. My research connects classical operations research with data-driven optimization and artificial intelligence, and my main interest is optimization under uncertainty: robust, adjustable robust and distributionally robust optimization, applied to real engineering decisions.',
+  'I am an M.Sc. student in Industrial Engineering (Optimization Methods) at the University of Tehran. Before this, I graduated in Industrial and Systems Engineering from Ferdowsi University of Mashhad, ranking 2nd in my cohort. My research connects classical operations research with data-driven optimization and artificial intelligence. My main interest is optimization under uncertainty—specifically robust, adjustable robust, and distributionally robust optimization—applied to real engineering decisions.',
   'So far I have developed deep learning frameworks for time series forecasting, and combined data mining, simulation and mathematical optimization on urban traffic and restaurant menu design problems. I have a first-author journal paper in Applied Artificial Intelligence and two conference papers, and I served as head of the Ideation and Documentation committees of my university\u2019s Industrial Engineering Scientific Association.',
 ];
 
 export const interests = [
-  { title: 'Data-driven optimization', text: 'Using data directly in optimization models, from association rules for menu bundles to demand-weighted signal timing.' },
+  { title: 'Data-driven optimization', text: 'Integrating empirical data and statistical models directly into optimization frameworks to make reliable decisions under real-world uncertainty.' },
   { title: 'Robust optimization (RO)', text: 'Decisions that remain feasible for every realization of the uncertain parameters inside a defined uncertainty set.' },
   { title: 'Adjustable robust optimization (ARO)', text: 'Robust models in which some decisions can adapt after the uncertainty is revealed, which reduces over-conservatism.' },
   { title: 'Distributionally robust optimization (DRO)', text: 'Decisions that hedge against the worst probability distribution within an ambiguity set built from data.' },
-  { title: 'Deep learning for time series forecasting', text: 'Attention-based and hybrid architectures for forecasting, including fuzzy inference for financial series.' },
-  { title: 'Simulation and data mining for operations', text: 'Discrete-event simulation, market basket analysis and recommendation for urban traffic and restaurant problems.' },
+  { title: 'Deep learning', text: 'Attention-based deep neural networks that automatically learn complex patterns from data for prediction and decision-making.' },
+  {title: 'Data mining & transactional analytics', text: 'Market basket analysis, association rules, and recommendation models applied to real-world retail and fast-food transactional data.'},
+  { title: 'Simulation-based & convex optimization', text: 'Integrating discrete-event simulation (DES) with convex optimization to solve complex stochastic problems.' },
 ];
 
 export const education = [
+  {
+    degree: 'Master of Science (M.Sc.) in Industrial and Systems Engineering (Optimization Methods)',
+    school: 'University of Tehran',
+    period: 'Oct 2026 \u2013 Present',
+    gpa: '-',
+    notes: [
+      'Granted direct admission to the Master of Science (M.Sc.) program in Industrial Engineering (Optimization Methods)'
+    ],
+
+  },
   {
     degree: 'Bachelor of Science (B.Sc.) in Industrial and Systems Engineering',
     school: 'Ferdowsi University of Mashhad',
     period: 'Sep 2022 \u2013 Sep 2026',
     gpa: '18.99/20',
-    notes: ['Graduate-level coursework in Data Mining, taken as optional courses during the B.Sc.'],
+    notes: [
+      'Activities and societies: Head of Ideation & Documentation Committees at Scientific Association of Industrial Engineering, Ferdowsi University of Mashhad',
+      'Academic Standing: Graduated ranked 2nd in the cohort.',
+      'Publications: Authored a first-author journal paper in Applied Artificial Intelligence and presented 2 papers at ICISE 2026.',
+      'Honors: 7th place at National Scientific Student Olympiad | Ranked 80th in the Master’s Entrance Exam',
+      'Core Coursework: Operations Research, Mathematical Modeling, Machine Learning, Data Mining.',
+    ],
   },
 ];
 
 export const experience = [
+    {
+    role: 'Graduate Teaching Assistant',
+    org: 'Ferdowsi University of Mashhad',
+    period: 'Oct 2026 \u2013 Present',
+    courses: [
+      { course: 'Data Mining', term: 'Fall 2026', instructor: 'Dr. Hamidreza Koosha' },
+    ],
+    bullets: [] as { head: string; text: string }[],
+  },
+
   {
     role: 'Undergraduate Teaching Assistant',
     org: 'Ferdowsi University of Mashhad',
@@ -65,6 +92,7 @@ export const skills = [
 ];
 
 export const awards = [
+  { title: 'Granted direct admission to the Master of Science (M.Sc.) program in Industrial Engineering (Optimization Methods) at both the University of Tehran and Ferdowsi University of Mashhad.', date: 'Oct 2026' },
   { title: '7th place, National Scientific Student Olympiad of Industrial Engineering and Systems', org: 'National Organization of Educational Testing (Sanjesh)', date: 'Oct 2026' },
   { title: 'Ranked 2nd among top undergraduate students in Industrial and Systems Engineering', org: 'Ferdowsi University of Mashhad', date: 'May 2026' },
   { title: '16th place, National Scientific Student Olympiad of Industrial Engineering and Systems', org: 'National Organization of Educational Testing (Sanjesh)', date: 'Oct 2025' },

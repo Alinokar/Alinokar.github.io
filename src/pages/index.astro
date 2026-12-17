@@ -31,25 +31,66 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
 <Base title={site.name} description={site.description}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <SideIndex sections={homeSections} />
+
   <section id="about" class="hero" aria-labelledby="name">
     <div class="container hero-grid">
-      <div>
-        <h1 id="name" class="rise" style="--d:0">{site.name}</h1>
-        <p class="affil rise" style="--d:1">{site.affiliation}</p>
-        <p class="lede rise" style="--d:2">{site.lede}</p>
-        <div class="btn-row rise" style="--d:3">
-          <a class="btn btn-primary" href={withBase('/publications/')}>Publications</a>
-          {hasCv ? <a class="btn" href={withBase(site.cvPdf)} download>Download CV</a> : <a class="btn" href={withBase('/cv/')}>View CV</a>}
+
+      {/* Column 1: Profile Photo */}
+      <div class="hero-profile rise" style="--d:0">
+        {photo && (
+          <div class="portrait-frame">
+            <Image
+              class="portrait"
+              src={photo}
+              alt={`${site.name} profile photo`}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Column 2: Introduction */}
+      <div class="hero-intro">
+        <h1 id="name" class="rise" style="--d:1">
+          {site.name}
+        </h1>
+
+        <p class="affil rise" style="--d:2">
+          {site.affiliation}
+        </p>
+
+        <p class="lede rise" style="--d:3">
+          {site.lede}
+        </p>
+
+        <div class="btn-row rise" style="--d:4">
+          <a class="btn btn-primary" href={withBase('/publications/')}>
+            Publications
+          </a>
+
+          {hasCv
+            ? <a class="btn" href={withBase(site.cvPdf)} download>Download CV</a>
+            : <a class="btn" href={withBase('/cv/')}>View CV</a>
+          }
+
           <a class="btn" href="#contact">Contact</a>
         </div>
       </div>
+
+      {/* Column 3: Existing Optimization Diagram */}
       <figure class="hero-art rise" style="--d:2">
         <LevelSets />
-        {photo && <Image class="portrait" src={photo} alt={`Portrait of ${site.name}`} width={400} loading="eager" />}
-        <figcaption>Level sets of an objective, a feasible region, and an uncertainty set around the optimum.</figcaption>
+
+        <figcaption>
+          Level sets of an objective, a feasible region, and an uncertainty set around the optimum.
+        </figcaption>
       </figure>
+
     </div>
-    <div class="container" style="margin-top:2.5rem">{summary.map((p) => <p style="max-width:44rem">{p}</p>)}</div>
+
+    {/* Summary: unchanged */}
+    <div class="container" style="margin-top:2.5rem">
+      {summary.map((p) => <p style="max-width:44rem">{p}</p>)}
+    </div>
   </section>
 
   <Section id="research" title="Research interests" more={{ label: 'Interests and collaboration', href: '/research/' }}>

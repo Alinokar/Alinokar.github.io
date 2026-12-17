@@ -4,13 +4,13 @@ export const site = {
   name: 'Ali Nokar',
   title: 'Ali Nokar | Optimization under uncertainty and machine learning',
   description:
-    'Academic and technical portfolio of Ali Nokar, an Industrial and Systems Engineering graduate working on data-driven optimization, optimization under uncertainty and machine learning.',
+    'Academic portfolio of Ali Nokar, an Industrial and Systems Engineering student working on data-driven optimization, optimization under uncertainty and machine learning.',
   lede: 'I study how to make good decisions when data are uncertain, combining operations research, data-driven optimization and machine learning.',
-  affiliation: 'B.Sc. in Industrial and Systems Engineering, Ferdowsi University of Mashhad',
+  affiliation: 'M.Sc. in Industrial and Systems Engineering, University of Tehran',
   email: 'Ali.nokar04@gmail.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/ali-nokar-1a1999291',
-    github: '', // PLACEHOLDER: e.g. https://github.com/your-username
+    github: 'https://github.com/Alinokar',
     scholar: '', // PLACEHOLDER: Google Scholar profile URL
     orcid: '', // PLACEHOLDER: e.g. https://orcid.org/0000-0000-0000-0000
   },
@@ -62,3 +62,4 @@ export const homeSections = [
   { id: 'notes', label: 'Notes' },
   { id: 'contact', label: 'Contact' },
 ];
+
